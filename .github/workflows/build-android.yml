@@ -11,7 +11,10 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y meson ninja-build python3-mako python3-yaml glslang-tools zip
+          sudo apt-get install -y meson ninja-build python3-mako python3-yaml glslang-tools zip \
+            llvm-dev libclang-dev libllvmspirvlib-dev libdrm-dev libx11-dev libxext-dev libxfixes-dev \
+            libxcb-glx0-dev libxcb-shm0-dev libxshmfence-dev libxxf86vm-dev libxrandr-dev \
+            wayland-protocols libwayland-dev libwayland-egl-backend-dev bison flex
 
       - name: Apply Mali-G720 8GB RAM patch
         run: |
@@ -30,4 +33,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mali-panvk-g720-custom
-          path: dist/*.zip
+          path: "**/*.zip"
