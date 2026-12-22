@@ -1,6 +1,5 @@
 name: Build Mali PanVK Android
-on:
-push:
+on: [push]
 
 jobs:
   build:
@@ -17,7 +16,7 @@ jobs:
       - name: Apply Mali-G720 8GB RAM patch
         run: |
           if [ -f mali-g720-8gb-memory-opt.patch ]; then
-            git apply --ignore-whitespace mali-g720-8gb-memory-opt.patch || echo "Patch skipped or already applied"
+            git apply --ignore-whitespace mali-g720-8gb-memory-opt.patch || echo "Patch skipped"
           fi
 
       - name: Build PanVK for Android
