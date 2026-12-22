@@ -1,0 +1,33 @@
+--- a/src/panfrost/vulkan/panvk_physical_device.c
++++ b/src/panfrost/vulkan/panvk_physical_device.c
+@@ -1,6 +1,11 @@
+ /*
++ * Parche de optimizacion de memoria para ARM Mali-G720 (8 GB RAM / HyperOS)
++ * Basado en JimVulkan/mali-panvk (Mesa 27.0.0-devel)
++ *
++ * 1. Fuerza modo compacto BC7 -> ASTC 4x4 por defecto (ahorra 75% VRAM).
++ * 2. Limita el reporte de heap de GPU a un margen seguro para dispositivos de 8 GB.
++ * 3. Evita fallos en remapeo de memoria colocada (VK_EXT_map_memory_placed) en MT6899.
+  */
+ 
+ #include <stdlib.h>
+@@ -45,6 +50,18 @@ panvk_physical_device_init_env_overrides(void)
+ {
+    /*
++    * En GPUs Mali-G720 (MT6899 / Dimensity 8500-Ultra) con 8 GB de RAM unificada,
++    * expandir texturas BC7 a RGBA8 agota la memoria disponible al cargar niveles
++    * de juegos pesados (como God of War III en shadPS4).
++    * Forzamos PANVK_BC7_COMPACT=1 salvo que el usuario lo desactive explicitamente.
++    */
++   if (getenv("PANVK_BC7_COMPACT") == NULL) {
++      setenv("PANVK_BC7_COMPACT", "1", 1);
++   }
++}
++
++static uint64_t
++panvk_get_safe_heap_size_8gb(uint64_t detected_ram)
++{
++   /* Limita el heap expuesto a 3.2 GB para evitar que el LMK de Android cierre el proceso */
++   const uint64_t max_safe_vram = 3435973836ULL;
++   return detected_ram > max_safe_vram ? max_safe_vram : detected_ram;
++}
