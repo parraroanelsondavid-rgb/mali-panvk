@@ -1,0 +1,34 @@
+name: Build Mali PanVK Android
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y meson ninja-build python3-mako python3-yaml glslang-tools zip
+
+      - name: Apply Mali-G720 8GB RAM patch
+        run: |
+          if [ -f mali-g720-8gb-memory-opt.patch ]; then
+            git apply --ignore-whitespace mali-g720-8gb-memory-opt.patch || echo "Patch skipped or already applied"
+          fi
+
+      - name: Build PanVK for Android
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Upload compiled driver ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: mali-panvk-g720-custom
+          path: dist/*.zip
